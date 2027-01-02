@@ -1,7 +1,7 @@
-# Rust ABP — A Boilerplate Framework for Rust
+# Rust SaaS Boilerplate — A Modular Framework for Rust
 
-An **ASP.NET Boilerplate (ABP)-style** application framework for Rust, built on **Axum, SeaORM, and PostgreSQL**.
-The goal is the same starting point ABP gives .NET teams: modular, multi-tenant, with identity, permissions,
+A **modular application framework for Rust**, built on **Axum, SeaORM, and PostgreSQL**.
+The goal is a ready-made starting point for SaaS teams: modular, multi-tenant, with identity, permissions,
 settings, auditing, and a clean application-service layer, so you can focus on your product instead of plumbing.
 
 > **Status: early development.** Only the foundation is built today. See [Current status](#-current-status) and the
@@ -11,9 +11,9 @@ settings, auditing, and a clean application-service layer, so you can focus on y
 
 ## 🎯 What we're building
 
-Modeled on [ASP.NET Boilerplate](https://github.com/aspnetboilerplate/aspnetboilerplate):
+The planned capabilities:
 
-| ABP capability | Rust equivalent (planned) |
+| Capability | Rust equivalent (planned) |
 |---|---|
 | Application services and DTOs | Service traits, auto-mounted under `/api/app/...` |
 | Repositories and Unit of Work | Generic repository over SeaORM; per-request transactions |
@@ -68,8 +68,8 @@ src/
     └── users/      Users (entity, handler, routes, password hashing)
 ```
 
-The target layout is a Cargo workspace with one crate per module (`abp-core`, `abp-identity`, `abp-tenancy`,
-`abp-permissions`, and so on). See Milestone 10 in [`TODO.md`](./TODO.md).
+The target layout is a Cargo workspace with one crate per module (`rsb-core`, `rsb-identity`, `rsb-tenancy`,
+`rsb-permissions`, and so on). See Milestone 10 in [`TODO.md`](./TODO.md).
 
 ---
 
