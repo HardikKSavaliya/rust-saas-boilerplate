@@ -1,16 +1,29 @@
 use axum::{
-    extract::{Path, State},
+    extract::{Path, Query, State},
     http::StatusCode,
     response::IntoResponse,
     Json,
 };
-use sea_orm::{ActiveModelTrait, EntityTrait, Set};
+use sea_orm::{ActiveModelTrait, EntityTrait, QueryOrder, QuerySelect, Set};
 use uuid::Uuid;
 
 use crate::error::{AppError, AppResult};
 use crate::state::AppState;
 
-use super::entity::{self, Entity as Users};
+use super::entity::{self, Column, Entity as Users};
+use super::password::hash_password;
+
+const MIN_PASSWORD_LEN: usize = 8;
+const DEFAULT_PAGE_SIZE: u64 = 50;
+const MAX_PAGE_SIZE: u64 = 100;
+
+#[derive(serde::Deserialize)]
+pub struct ListUsersParams {
+    /// Maximum number of users to return (default 50, max 100).
+    pub limit: Option<u64>,
+    /// Number of users to skip (default 0).
+    pub offset: Option<u64>,
+}
 
 #[derive(serde::Deserialize)]
 pub struct CreateUserRequest {
@@ -54,12 +67,19 @@ pub async fn create_user(
     State(state): State<AppState>,
     Json(payload): Json<CreateUserRequest>,
 ) -> AppResult<impl IntoResponse> {
-    // TODO: Hash password with bcrypt/argon2 before storing
+    if payload.password.len() < MIN_PASSWORD_LEN {
+        return Err(AppError::ValidationError(format!(
+            "password must be at least {MIN_PASSWORD_LEN} characters"
+        )));
+    }
+
+    let password_hash = hash_password(&payload.password)?;
+
     let user = entity::ActiveModel {
         id: Set(Uuid::new_v4()),
         email: Set(payload.email),
         name: Set(payload.name),
-        password_hash: Set(payload.password),
+        password_hash: Set(password_hash),
         is_active: Set(true),
         created_at: Set(chrono::Utc::now().fixed_offset()),
         updated_at: Set(chrono::Utc::now().fixed_offset()),
@@ -69,9 +89,26 @@ pub async fn create_user(
     Ok((StatusCode::CREATED, Json(UserResponse::from(user))))
 }
 
-/// GET /api/users
-pub async fn list_users(State(state): State<AppState>) -> AppResult<impl IntoResponse> {
-    let users = Users::find().all(&state.db).await.map_err(AppError::from)?;
+/// GET /api/users?limit=&offset=
+pub async fn list_users(
+    State(state): State<AppState>,
+    Query(params): Query<ListUsersParams>,
+) -> AppResult<impl IntoResponse> {
+    let limit = params.limit.unwrap_or(DEFAULT_PAGE_SIZE);
+    if limit == 0 || limit > MAX_PAGE_SIZE {
+        return Err(AppError::ValidationError(format!(
+            "limit must be between 1 and {MAX_PAGE_SIZE}"
+        )));
+    }
+    let offset = params.offset.unwrap_or(0);
+
+    let users = Users::find()
+        .order_by_asc(Column::CreatedAt)
+        .limit(limit)
+        .offset(offset)
+        .all(&state.db)
+        .await
+        .map_err(AppError::from)?;
     let responses: Vec<UserResponse> = users.into_iter().map(UserResponse::from).collect();
     Ok(Json(responses))
 }

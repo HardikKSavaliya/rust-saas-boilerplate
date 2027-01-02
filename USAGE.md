@@ -69,7 +69,7 @@ async fn main() {
 use rust_saas_boilerplate::{AppConfig, AppError, AppResult};
 
 // Load configuration
-let config = AppConfig::from_env();
+let config = AppConfig::from_env().expect("invalid configuration");
 
 // Use error types
 fn my_handler() -> AppResult<String> {

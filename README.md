@@ -1,265 +1,191 @@
-# Rust SaaS Boilerplate
+# Rust ABP — A Boilerplate Framework for Rust
 
-A production-grade, modular **Rust SaaS boilerplate** - A complete starter template for building SaaS applications using **Axum, PostgreSQL, SeaORM, JWT authentication, and Stripe billing**.
+An **ASP.NET Boilerplate (ABP)-style** application framework for Rust, built on **Axum, SeaORM, and PostgreSQL**.
+The goal is the same starting point ABP gives .NET teams: modular, multi-tenant, with identity, permissions,
+settings, auditing, and a clean application-service layer, so you can focus on your product instead of plumbing.
 
-This boilerplate is designed to:
-- Serve as a **complete SaaS application starter template**
-- Be **interview-ready** for Rust backend roles
-- Scale cleanly to multi-tenant, subscription-based products
-- Power real products like **100daysofchallenge.io**
-- Act as a **boilerplate** similar to ABP (ASP.NET Boilerplate) for Rust
+> **Status: early development.** Only the foundation is built today. See [Current status](#-current-status) and the
+> full [roadmap](./TODO.md).
 
 ---
 
-## 🚀 Features
+## 🎯 What we're building
 
-- ✅ REST API using Axum
-- ✅ JWT-based authentication (access + refresh tokens)
-- ✅ Secure password hashing (Argon2)
-- ✅ PostgreSQL with SeaORM
-- ✅ Modular domain-driven architecture
-- ✅ Role-based access control (RBAC)
-- ✅ Stripe subscriptions & webhooks (optional)
-- ✅ Dockerized deployment
-- ✅ Health checks & structured logging
-- ✅ Ready for Fly.io / Railway / Render
+Modeled on [ASP.NET Boilerplate](https://github.com/aspnetboilerplate/aspnetboilerplate):
+
+| ABP capability | Rust equivalent (planned) |
+|---|---|
+| Application services and DTOs | Service traits, auto-mounted under `/api/app/...` |
+| Repositories and Unit of Work | Generic repository over SeaORM; per-request transactions |
+| Multi-tenancy | Shared database, `tenant_id` filter, tenant resolution |
+| Identity, roles, claims | Users, roles, JWT access and refresh tokens |
+| Permissions | `RequirePermission<P>` extractor, grants per role, user, tenant |
+| Settings | Global, tenant, and user scopes |
+| Feature management and editions | Per-tenant feature flags and quotas |
+| Audit logging | Request and entity-change auditing |
+| Localization | Resource files, `Accept-Language` resolution |
+| Background jobs, events, caching | Job queue, local and distributed events, cache trait |
+| Email, blob storage, text templating | Provider traits with default implementations |
+| Swagger / OpenAPI | Generated from the code with `utoipa` |
+| Module system | Cargo workspace, one crate per module |
+
+The full plan, with every item tracked, is in [`TODO.md`](./TODO.md).
 
 ---
 
-## 🏗️ Architecture
+## ✅ Current status
+
+**Built and tested:**
+- REST API on Axum with a standard JSON error shape
+- PostgreSQL with SeaORM and versioned migrations
+- Users: create, list (paged), get, update, delete
+- Argon2id password hashing (passwords never stored or returned in plaintext)
+- Email uniqueness enforced by the database (returns 409)
+- Health endpoints: `/health`, `/health/db`
+- Structured logging with `tracing`; the database password is redacted in logs
+- GitHub Actions CI: check, test, build, fmt, clippy with `-D warnings`
+- Postman collection for every current endpoint
+
+**Planned (not built yet):** login, JWT, roles, multi-tenancy, permissions, settings, audit logging, Docker,
+Stripe billing. Nothing below is available until it is checked off in `TODO.md`.
+
+---
+
+## 🏗️ Architecture (current)
 
 ```txt
 src/
-├── app.rs
-├── main.rs
-├── config/
-├── db/
-├── middleware/
-├── modules/
-│   ├── auth/
-│   ├── users/
-│   ├── billing/
-│   ├── orgs/
-│   └── health/
-└── error.rs
+├── app.rs          Router assembly
+├── main.rs         Binary entry point
+├── lib.rs          Public library API
+├── config.rs       Environment configuration
+├── db.rs           Database connection and migrations
+├── error.rs        AppError and the JSON error envelope
+├── state.rs        Shared application state
+├── migration/      SeaORM migrations
+└── modules/
+    ├── health/     Health checks
+    └── users/      Users (entity, handler, routes, password hashing)
 ```
 
-Each module follows:
-
-* `handler.rs` → HTTP layer
-* `service.rs` → Business logic
-* `model.rs` → DB/domain models
-* `routes.rs` → Router wiring
+The target layout is a Cargo workspace with one crate per module (`abp-core`, `abp-identity`, `abp-tenancy`,
+`abp-permissions`, and so on). See Milestone 10 in [`TODO.md`](./TODO.md).
 
 ---
 
-## 🛠️ Tech Stack
+## 🚀 Quick start
 
-| Layer      | Tech         |
-| ---------- | ------------ |
-| Language   | Rust         |
-| Web        | Axum         |
-| Runtime    | Tokio        |
-| Database   | PostgreSQL   |
-| ORM        | SeaORM       |
-| Auth       | JWT + Argon2 |
-| Billing    | Stripe       |
-| Logging    | tracing      |
-| Deployment | Docker       |
+### Prerequisites
 
----
+- Rust (stable, 1.75 or newer)
+- PostgreSQL 14 or newer (local install, or a container)
 
-## 📦 Using as a Package/Boilerplate
-
-This boilerplate can be used as a library dependency in other Rust projects or as a starting point for your SaaS application.
-
-### Quick Start (Just like axum!)
-
-```toml
-[dependencies]
-rust-saas-boilerplate = "0.1.0"  # From crates.io - just like axum!
-```
-
-That's it! Simple and clean, just like using any other Rust crate.
-
-### Add to Your Project
-
-```toml
-[dependencies]
-rust-saas-boilerplate = "0.1.0"  # From crates.io - just like axum!
-```
-
-Or use from other sources:
-```toml
-# From local path
-rust-saas-boilerplate = { path = "../rust-saas-boilerplate" }
-
-# From git
-rust-saas-boilerplate = { git = "https://github.com/HardikKSavaliya/rust-saas-backend.git" }
-```
-
-### Quick Start
-
-```rust
-use rust_saas_boilerplate::create_app;
-
-let app = create_app();
-// Use in your Axum router
-```
-
-See [`USAGE.md`](./USAGE.md) for detailed usage examples.
-
-For specific module usage (like health checks), see [`HEALTH_USAGE.md`](./HEALTH_USAGE.md).
-
-For complete package usage guide, see [`PACKAGE_USAGE.md`](./PACKAGE_USAGE.md).
-
----
-
-## ⚙️ Getting Started (Standalone Server)
-
-### 1️⃣ Prerequisites
-
-* Rust 1.75+
-* Docker
-* PostgreSQL (or Docker)
-
----
-
-### 2️⃣ Clone & Setup
+### 1. Clone and configure
 
 ```bash
-git clone https://github.com/HardikKSavaliya/rust-saas-backend.git
+git clone https://github.com/HardikKSavaliya/rust-saas-boilerplate.git
 cd rust-saas-boilerplate
 cp .env.example .env
+# Edit .env and set DATABASE_URL to your database
 ```
 
----
+### 2. Start Postgres
 
-### 3️⃣ Run Database
+Any Postgres works. For example, with Docker:
 
 ```bash
-docker-compose up -d db
+docker run -d --name rsb-postgres -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=saas -p 5432:5432 postgres:16
 ```
 
----
+### 3. Run the server
 
-### 4️⃣ Run Migrations
-
-```bash
-# Using sea-orm-cli (install with: cargo install sea-orm-cli)
-sea-orm-cli migrate up
-```
-
----
-
-### 5️⃣ Start Server
+Migrations run automatically on startup.
 
 ```bash
 cargo run
 ```
 
-Server runs at:
+The server listens on `http://localhost:3000` by default.
 
-```
-http://localhost:3000
-```
-
----
-
-## 🔐 Example API
-
-```http
-POST /auth/register
-POST /auth/login
-GET  /users/me
-GET  /health
-```
-
----
-
-## 📦 Environment Variables
-
-```env
-# Server Configuration
-HOST=0.0.0.0
-PORT=3000
-ENVIRONMENT=development  # or "production"
-
-# Database
-DATABASE_URL=postgres://postgres:postgres@localhost:5432/saas
-
-# Authentication
-JWT_SECRET=supersecretkey
-
-# Billing (optional)
-STRIPE_SECRET_KEY=sk_test_...
-STRIPE_WEBHOOK_SECRET=whsec_...
-
-# Logging (optional - overrides default)
-# RUST_LOG=info,rust_saas_boilerplate=debug
-```
-
-### Logging Behavior
-
-- **Production** (`ENVIRONMENT=production`): Only ERROR level logs are shown
-- **Development** (`ENVIRONMENT=development`): All logs (INFO, DEBUG, etc.) are shown
-- **Override**: Set `RUST_LOG` environment variable to override default behavior
-- **Errors**: ERROR level logs always show in both environments
-
----
-
-## 🧪 Testing
+### 4. Try it
 
 ```bash
-cargo test
+curl http://localhost:3000/health
+curl -X POST http://localhost:3000/api/users \
+  -H 'Content-Type: application/json' \
+  -d '{"email":"ada@example.com","name":"Ada","password":"correct-horse"}'
+curl http://localhost:3000/api/users
 ```
+
+Or import [`postman/rust-saas-boilerplate.postman_collection.json`](./postman/rust-saas-boilerplate.postman_collection.json)
+and the environment file next to it.
 
 ---
 
-## 🐳 Docker
+## 🔌 API (current)
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/` | Banner |
+| GET | `/health` | Liveness |
+| GET | `/health/db` | Database connectivity |
+| POST | `/api/users` | Create a user (201, 409 on duplicate email, 422 on invalid input) |
+| GET | `/api/users?limit=&offset=` | List users (limit 1–100, default 50) |
+| GET | `/api/users/{id}` | Get a user |
+| PUT | `/api/users/{id}` | Update a user |
+| DELETE | `/api/users/{id}` | Delete a user (hard delete for now) |
+
+---
+
+## ⚙️ Configuration
+
+Set these in `.env` or the environment. See [`.env.example`](./.env.example).
+
+| Variable | Required | Default | Notes |
+|---|---|---|---|
+| `DATABASE_URL` | yes | none | Postgres connection string |
+| `HOST` | no | `0.0.0.0` | Hostnames such as `localhost` are accepted |
+| `PORT` | no | `3000` | |
+| `ENVIRONMENT` | no | `development` | `production` limits logs to errors |
+| `RUST_LOG` | no | `info` | Overrides the default log filter |
+
+Logging: in production only ERROR logs are shown; in development INFO and above. Errors always show.
+
+---
+
+## 📦 Using as a library
+
+```toml
+[dependencies]
+rust-saas-boilerplate = { git = "https://github.com/HardikKSavaliya/rust-saas-boilerplate.git" }
+```
+
+See [`USAGE.md`](./USAGE.md), [`PACKAGE_USAGE.md`](./PACKAGE_USAGE.md), and [`HEALTH_USAGE.md`](./HEALTH_USAGE.md).
+
+---
+
+## 🧪 Development
 
 ```bash
-docker build -t rust-saas-boilerplate .
-docker run -p 3000:3000 rust-saas-boilerplate
+cargo fmt --all
+cargo clippy --all-targets --all-features -- -D warnings
+cargo test --all-targets
 ```
 
----
-
-## 📈 Roadmap
-
-See [`TODO.md`](./TODO.md)
-
----
-
-## 🧠 Why This Project
-
-This repo demonstrates:
-
-* Real-world Rust backend engineering
-* Clean modular architecture
-* Production SaaS patterns (auth, billing, tenancy)
-* Scalable system design
-
-Perfect for:
-
-* Rust backend interviews
-* SaaS MVPs
-* Startup foundations
-
----
-
-## 📜 License
-
-MIT
+CI runs the same checks on every push and pull request.
 
 ---
 
 ## 🤝 Contributing
 
-PRs welcome. Fork, branch, commit, and submit.
+Contributions are welcome, and we especially want help with the modules on the roadmap.
+
+- Read [`CONTRIBUTING.md`](./CONTRIBUTING.md) for the workflow, coding standards, and how to pick a task.
+- Look for issues labelled **`good first issue`** or **`help wanted`**.
+- Open an issue before starting a large change, so we can agree on the design.
 
 ---
 
-## ⭐ If this helped you
+## 📜 License
 
-Give the repo a ⭐ and feel free to fork it for your own SaaS ideas!
+MIT. See [`LICENSE`](./LICENSE).

@@ -95,7 +95,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: release-binary
-          path: target/release/rust-saas-backend
+          path: target/release/rust-saas-boilerplate
           retention-days: 7
 
   lint:

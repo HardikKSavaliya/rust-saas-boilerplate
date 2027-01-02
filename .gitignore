@@ -24,3 +24,6 @@ out/
 # Added by cargo
 
 /target
+
+# Local secrets
+.env
