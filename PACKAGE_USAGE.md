@@ -187,7 +187,7 @@ let health_routes = health::routes::health_routes();
 use rust_saas_boilerplate::{create_app, modules::health, AppConfig, init_logging};
 
 // Initialize logging
-let config = AppConfig::from_env();
+let config = AppConfig::from_env().expect("invalid configuration");
 init_logging(&config);
 
 // Get full app
@@ -208,7 +208,7 @@ let app = Router::new()
 use rust_saas_boilerplate::{AppConfig, AppError, AppResult};
 
 // Use config
-let config = AppConfig::from_env();
+let config = AppConfig::from_env().expect("invalid configuration");
 
 // Use error types
 fn my_handler() -> AppResult<String> {

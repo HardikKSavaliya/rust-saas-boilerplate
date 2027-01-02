@@ -8,7 +8,7 @@
 //! use rust_saas_boilerplate::{create_app, connect_database, AppConfig, AppState};
 //!
 //! # async {
-//! let config = AppConfig::from_env();
+//! let config = AppConfig::from_env().expect("invalid configuration");
 //! let db = connect_database(&config.database_url).await.unwrap();
 //! let state = AppState::new(db);
 //! let app = create_app(state);

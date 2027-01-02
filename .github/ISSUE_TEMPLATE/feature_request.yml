@@ -1,0 +1,55 @@
+name: Feature or module proposal
+description: Propose a new capability or an ABP-style module
+labels: ["enhancement", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For work from the roadmap, reference the item in TODO.md (for example "Milestone 4, Permissions").
+        Please agree on the design here before opening a large PR.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or use case
+      description: What are you trying to do that is hard or impossible today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: Describe the API, endpoints, or behaviour you have in mind.
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Core framework (abp-core)
+        - Identity and auth
+        - Multi-tenancy
+        - Permissions
+        - Settings
+        - Feature management and billing
+        - Audit logging
+        - Localization
+        - Jobs, events, or caching
+        - Email, blob storage, or templating
+        - API and OpenAPI
+        - Developer experience or tooling
+        - Deployment or ops
+        - Documentation
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+  - type: checkboxes
+    id: willing
+    attributes:
+      label: Contribution
+      options:
+        - label: I am willing to implement this

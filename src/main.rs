@@ -1,4 +1,4 @@
-use anyhow::Result;
+use anyhow::{Context, Result};
 use tokio::signal;
 use tracing::info;
 use tracing_subscriber::{fmt, EnvFilter};
@@ -27,17 +27,17 @@ fn init_logging(config: &AppConfig) {
 
 #[tokio::main]
 async fn main() -> Result<()> {
-    let config = AppConfig::from_env();
+    let config = AppConfig::from_env().context("invalid configuration")?;
     init_logging(&config);
-    info!("database url: {}", config.database_url);
+    info!("database url: {}", config.redacted_database_url());
     info!("Connecting to database...");
     let db = db::connect_database(&config.database_url)
         .await
-        .expect("Failed to connect to database");
+        .context("failed to connect to database")?;
     info!("Database connected successfully");
 
     let state = AppState::new(db);
-    let addr = config.server_addr();
+    let addr = config.server_addr().context("invalid HOST/PORT")?;
     let app = rust_saas(state);
 
     info!("Server starting on http://{}", addr);

@@ -55,7 +55,7 @@ use axum::{Router, routing::get, Json};
 use serde_json::json;
 
 async fn my_endpoint() -> AppResult<Json<serde_json::Value>> {
-    let config = AppConfig::from_env();
+    let config = AppConfig::from_env().expect("invalid configuration");
     Ok(Json(json!({
         "message": "Using rust-saas-boilerplate components",
         "port": config.port
