@@ -1,13 +1,13 @@
-# Roadmap — Rust ABP-style Boilerplate
+# Roadmap — Rust SaaS Boilerplate
 
-This is the plan for building an **ASP.NET Boilerplate (ABP)-style framework for Rust**: a modular, multi-tenant,
+This is the plan for building a **multi-tenant framework for Rust**: a modular,
 production-ready application foundation with identity, permissions, settings, auditing, and more, delivered as a
 Cargo workspace of focused crates plus a ready-to-run host application.
 
-**Decisions (ABP defaults):**
-- **Tenancy:** shared database, `tenant_id` column on tenant-scoped tables, automatic query filter (ABP's default).
-- **Auth:** the framework issues its own JWTs (access + refresh); external IdP integration comes later (ABP uses OpenIddict).
-- **Layout:** Cargo workspace, one crate per ABP module.
+**Decisions:**
+- **Tenancy:** shared database, `tenant_id` column on tenant-scoped tables, automatic query filter.
+- **Auth:** the framework issues its own JWTs (access + refresh); external IdP integration comes later.
+- **Layout:** Cargo workspace, one crate per module.
 
 Legend: `[x]` done · `[ ]` planned · `[~]` in progress
 
@@ -33,12 +33,12 @@ Legend: `[x]` done · `[ ]` planned · `[~]` in progress
 
 ---
 
-## 🧱 Milestone 1 — Core Framework (`abp-core`)
+## 🧱 Milestone 1 — Core Framework (`rsb-core`)
 
 *The foundation every other module depends on.*
 
 ### Workspace
-- [ ] Convert repo to a Cargo workspace (`crates/abp-core`, `crates/abp-*`, `apps/host`)
+- [ ] Convert repo to a Cargo workspace (`crates/rsb-core`, `crates/rsb-*`, `apps/host`)
 - [ ] Shared lint config (`[workspace.lints]`), rustfmt and clippy in CI for all crates
 - [ ] Workspace-level dependency versions
 
@@ -73,11 +73,11 @@ Legend: `[x]` done · `[ ]` planned · `[~]` in progress
 ### Misc
 - [ ] Request correlation ID middleware (`X-Correlation-Id`)
 - [ ] Clock abstraction (`Clock` trait) for testable timestamps
-- [ ] GUID generator abstraction (`IGuidGenerator` equivalent)
+- [ ] GUID generator abstraction (`GuidGenerator` trait)
 
 ---
 
-## 🔐 Milestone 2 — Identity & Authentication (`abp-identity`, `abp-auth`)
+## 🔐 Milestone 2 — Identity & Authentication (`rsb-identity`, `rsb-auth`)
 
 ### Users
 - [x] Users table and basic CRUD
@@ -95,8 +95,8 @@ Legend: `[x]` done · `[ ]` planned · `[~]` in progress
 - [ ] Roles table and user–role join table
 - [ ] Role CRUD endpoints
 - [ ] Claims per user and per role
-- [ ] Default roles for new users (ABP `IsDefault`)
-- [ ] Static roles that cannot be deleted (ABP `IsStatic`)
+- [ ] Default roles for new users (`is_default` flag)
+- [ ] Static roles that cannot be deleted (`is_static` flag)
 
 ### Tokens & Sessions
 - [ ] JWT access tokens (short-lived, with tenant and role claims)
@@ -107,13 +107,13 @@ Legend: `[x]` done · `[ ]` planned · `[~]` in progress
 
 ---
 
-## 🏢 Milestone 3 — Multi-Tenancy (`abp-tenancy`)
+## 🏢 Milestone 3 — Multi-Tenancy (`rsb-tenancy`)
 
 - [ ] Tenant table and tenant CRUD (`/api/tenant-management/tenants`)
 - [ ] Tenant resolution strategies: header (`X-Tenant-Id`), subdomain, JWT claim
 - [ ] `tenant_id` column on tenant-scoped tables, with a migration helper
 - [ ] Automatic tenant query filter applied to every read and write
-- [ ] Host vs tenant context (`CurrentTenant::change(...)` equivalent)
+- [ ] Host vs tenant context (`change_tenant(...)`)
 - [ ] Tenant-scoped uniqueness (e.g. email unique per tenant)
 - [ ] Tenant isolation tests (one tenant cannot read another's rows)
 - [ ] Tenant-level connection-string override (optional, for DB-per-tenant later)
@@ -127,7 +127,7 @@ Legend: `[x]` done · `[ ]` planned · `[~]` in progress
 
 ---
 
-## 🛡️ Milestone 4 — Authorization (`abp-permissions`)
+## 🛡️ Milestone 4 — Authorization (`rsb-permissions`)
 
 - [ ] Permission definitions (groups, names, display names), registered at startup
 - [ ] Permission table: grants per role, per user, per tenant
@@ -139,7 +139,7 @@ Legend: `[x]` done · `[ ]` planned · `[~]` in progress
 
 ---
 
-## ⚙️ Milestone 5 — Settings (`abp-settings`)
+## ⚙️ Milestone 5 — Settings (`rsb-settings`)
 
 - [ ] Setting definitions (name, default, scope, is-visible)
 - [ ] Setting scopes: global, tenant, user
@@ -149,7 +149,7 @@ Legend: `[x]` done · `[ ]` planned · `[~]` in progress
 
 ---
 
-## 🎚️ Milestone 6 — Feature Management & Editions (`abp-features`)
+## 🎚️ Milestone 6 — Feature Management & Editions (`rsb-features`)
 
 - [ ] Feature definitions (boolean, numeric, string) with defaults
 - [ ] Editions (e.g. Free, Pro, Enterprise) grouping feature values
@@ -167,7 +167,7 @@ Legend: `[x]` done · `[ ]` planned · `[~]` in progress
 
 ---
 
-## 📜 Milestone 7 — Audit Logging (`abp-audit`)
+## 📜 Milestone 7 — Audit Logging (`rsb-audit`)
 
 - [ ] Audit log table (user, tenant, service, method, URL, status, duration, client IP)
 - [ ] Audit middleware that records every API call
@@ -178,7 +178,7 @@ Legend: `[x]` done · `[ ]` planned · `[~]` in progress
 
 ---
 
-## 🌐 Milestone 8 — Localization (`abp-localization`)
+## 🌐 Milestone 8 — Localization (`rsb-localization`)
 
 - [ ] Resource files per language (JSON or TOML)
 - [ ] Language resolution: query param, cookie, `Accept-Language`, tenant default
@@ -189,35 +189,35 @@ Legend: `[x]` done · `[ ]` planned · `[~]` in progress
 
 ## 🔌 Milestone 9 — Infrastructure Services
 
-### Background Jobs (`abp-jobs`)
+### Background Jobs (`rsb-jobs`)
 - [ ] Job table with retry, backoff, and dead-letter state
 - [ ] Worker loop (or `apalis` integration)
 - [ ] Job definitions via a trait, with typed arguments
 - [ ] Recurring jobs
 - [ ] Job admin endpoints
 
-### Event Bus (`abp-events`)
+### Event Bus (`rsb-events`)
 - [ ] In-process local event bus (typed handlers)
 - [ ] Entity change events (created, updated, deleted)
 - [ ] Distributed event bus trait with a Redis or NATS adapter
 
-### Caching (`abp-cache`)
+### Caching (`rsb-cache`)
 - [ ] Cache trait with an in-memory implementation (`moka`)
 - [ ] Redis implementation
 - [ ] Cache invalidation hooks used by permissions and settings
 
-### Email (`abp-emailing`)
+### Email (`rsb-emailing`)
 - [ ] Email sender trait
 - [ ] SMTP implementation
 - [ ] Console implementation for development
 - [ ] Templated emails (welcome, verification, password reset, invite)
 
-### Blob Storage (`abp-blob-storing`)
+### Blob Storage (`rsb-blob-storing`)
 - [ ] Blob storage trait
 - [ ] Local filesystem provider
 - [ ] S3-compatible provider
 
-### Text Templating (`abp-text-templating`)
+### Text Templating (`rsb-text-templating`)
 - [ ] Template engine integration (`tera` or `minijinja`)
 - [ ] Template registry with per-tenant overrides
 
@@ -255,7 +255,7 @@ Legend: `[x]` done · `[ ]` planned · `[~]` in progress
 ### Tooling
 - [ ] Seed data command
 - [ ] Admin CLI (create tenant, create admin user, reset password)
-- [ ] `cargo generate` project template (`abp-template`)
+- [ ] `cargo generate` project template (`rsb-template`)
 - [ ] Postman collection kept in sync with OpenAPI
 - [ ] Dev container (`.devcontainer`) with Postgres
 

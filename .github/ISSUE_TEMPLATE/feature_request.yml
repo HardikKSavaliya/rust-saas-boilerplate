@@ -1,5 +1,5 @@
 name: Feature or module proposal
-description: Propose a new capability or an ABP-style module
+description: Propose a new capability or module
 labels: ["enhancement", "needs-triage"]
 body:
   - type: markdown
@@ -26,7 +26,7 @@ body:
     attributes:
       label: Area
       options:
-        - Core framework (abp-core)
+        - Core framework (rsb-core)
         - Identity and auth
         - Multi-tenancy
         - Permissions

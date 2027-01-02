@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for helping build this. The project aims to be an ABP-style framework for Rust, so the best contributions
+Thanks for helping build this. The project aims to be a modular framework for Rust, so the best contributions
 are focused, well-tested, and follow the patterns already in the repo.
 
 ## Ways to help
@@ -47,7 +47,7 @@ CI must pass before a PR is reviewed. A maintainer reviews every PR; expect ques
 
 ## Module guidelines
 
-Each ABP-style module lives in its own crate (once the workspace lands) and should:
+Each module lives in its own crate (once the workspace lands) and should:
 
 - expose a `Module` implementation that registers its services, routes, and permissions;
 - ship its own migrations;
