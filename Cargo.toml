@@ -1,11 +1,11 @@
 [package]
 name = "rust-saas-boilerplate"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2021"
-authors = ["Your Name <you@example.com>"]
+authors = ["HardikKSavaliya<hardik_savaliya@hotmail.com>"]
 description = "Production-grade Rust SaaS boilerplate - A complete starter template for building SaaS applications with authentication, user management, and more"
 license = "MIT"
-repository = "https://github.com/HardikKSavaliya/rust-saas-backend"
+repository = "https://github.com/HardikKSavaliya/rust-saas-boilerplate"
 keywords = ["saas", "boilerplate", "starter", "template", "backend"]
 categories = ["web-programming", "authentication", "api-bindings"]
 
